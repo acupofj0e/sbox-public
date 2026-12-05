@@ -294,8 +294,8 @@ unsafe class ResourceCompileContextImp : ResourceCompileContext, IDisposable
 				// up with loads of Error loading resource file "textures/sprites/zombie_elite/zombie_elite_00.jpg_c"
 				if ( IResourceCompilerSystem.IsImageExtension( type ) )
 				{
-					AddCompileReference( str );
-					Log.Trace( $"AddCompileReference: {str}" );
+					AddCompileReference( relative );
+					Log.Trace( $"AddCompileReference: {str} {relative}" );
 				}
 				else
 				{
@@ -328,10 +328,10 @@ unsafe class ResourceCompileContextImp : ResourceCompileContext, IDisposable
 	/// root's shadowing an earlier one's), or null if none does. A compiled file is an asset's by its absolute path only,
 	/// as the asset system knows them.
 	/// </summary>
-	static string MountedPath( string path )
+	internal static string MountedPath( string path )
 	{
-		if ( System.IO.Path.IsPathFullyQualified( path ) )
-			return System.IO.File.Exists( path ) ? FileSystem.Mounted?.GetRelativePath( path )?.TrimStart( '/' ) : null;
+		if ( System.IO.Path.IsPathFullyQualified( path ) && System.IO.File.Exists( path ) )
+			return FileSystem.Mounted?.GetRelativePath( path )?.TrimStart( '/' );
 
 		if ( path.EndsWith( "_c", StringComparison.OrdinalIgnoreCase ) )
 			return null;
