@@ -76,8 +76,10 @@ public class ManagedCompilerTests
 		using var compilers = new CompilerFixture();
 		compilers.Compile();
 		Sources.WriteTga( fx, "textures/t.tga", 4, 4 );
+		Sources.WriteTga( fx, "textures/leading.tga", 4, 4 );
 		fx.Write( "textures/t.vtex", Sources.Texture( "textures/t.tga" ) );
 		Sources.WriteWav( fx, "sounds/s.wav", 440 );
+		Sources.WriteWav( fx, "sounds/leading.wav", 440 );
 		var generated = Path.Combine( fx.Parent, "transient", "textures", "generated", "g.vtex" );
 		Directory.CreateDirectory( Path.GetDirectoryName( generated ) );
 		File.WriteAllText( generated, Sources.Texture( "textures/t.tga" ) );
@@ -86,6 +88,7 @@ public class ManagedCompilerTests
 		[
 			"Textures/T.vtex", // an asset, named in another case
 			"sounds/s.wav", // a source of another type: the asset's path
+			"/sounds/leading.wav", // a leading-slash virtual path (fully qualified on POSIX)
 			fx.Path( "textures/t.vtex" ), // by absolute path
 			generated, // by absolute path, in the output root generated resources go to
 			"models/missing.vmdl", // a known type that isn't there (yet): as named
@@ -95,6 +98,7 @@ public class ManagedCompilerTests
 			"sounds/missing.wav", // the same for a sound (vsnd): nothing
 			"textures/other.vtex_c", // a compiled name, which the asset system finds by absolute path only: as named
 			"textures/t.tga", // an image, which compiles to nothing: a compile reference
+			"/textures/leading.tga", // a leading-slash image virtual path: a compile reference
 			"notes/readme.fixturenotanasset", // no asset type has the extension: nothing
 		];
 		fx.Write( "graphs/r.fxg", System.Text.Json.JsonSerializer.Serialize( new { References = references } ) );
@@ -102,7 +106,7 @@ public class ManagedCompilerTests
 
 		var runtime = RuntimeReferences( fx.Read( "graphs/r.fxg_c" ) );
 		// Resource names, as the resource system writes them (without _c)
-		CollectionAssert.AreEquivalent( new[] { "textures/t.vtex", "sounds/s.vsnd", "textures/generated/g.vtex", "models/missing.vmdl", "models/gone.vmdl", "textures/other.vtex" }, runtime, string.Join( ", ", runtime ) );
+		CollectionAssert.AreEquivalent( new[] { "textures/t.vtex", "sounds/s.vsnd", "sounds/leading.vsnd", "textures/generated/g.vtex", "models/missing.vmdl", "models/gone.vmdl", "textures/other.vtex" }, runtime, string.Join( ", ", runtime ) );
 
 		var root = Root( fx );
 		var adopter = CompilerWorkerTests.Compiler( [root], compilers: compilers.Folder );
@@ -110,6 +114,7 @@ public class ManagedCompilerTests
 		{
 			var facts = CompilerWorkerTests.Run( adopter, root, [root], "graphs/r.fxg", JobMode.Adopt ).Facts;
 			StringAssert.Contains( facts, "/textures/t.tga ", facts );
+			StringAssert.Contains( facts, "/textures/leading.tga ", facts );
 			Assert.IsFalse( facts.Contains( "fixturenotanasset" ), facts );
 		}
 		finally { adopter.Finished(); }
