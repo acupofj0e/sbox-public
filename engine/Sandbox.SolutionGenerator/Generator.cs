@@ -89,7 +89,7 @@ namespace Sandbox.SolutionGenerator
 
 				foreach ( var proj in p.PackageReferences.Distinct().Order() )
 				{
-					if ( proj.Contains( "\\" ) )
+					if ( proj.Contains( '\\' ) || proj.Contains( '/' ) || proj.EndsWith( ".dll", StringComparison.OrdinalIgnoreCase ) )
 					{
 						csproj.ProjectReferences += $"		<Reference Include=\"{System.Security.SecurityElement.Escape( proj )}\" />\n";
 						continue;
@@ -104,7 +104,7 @@ namespace Sandbox.SolutionGenerator
 					}
 					else
 					{
-						csproj.ProjectReferences += $"		<!-- Couldn't find project '{proj}' for {csproj.ProjectName} to reference -->\" />\n";
+						csproj.ProjectReferences += $"		<!-- Couldn't find project '{proj}' for {csproj.ProjectName} to reference -->\n";
 						new Sandbox.Diagnostics.Logger( "SolutionGenerator" ).Warning( $"Couldn't find project '{proj}' for {csproj.ProjectName} to reference" );
 					}
 				}
